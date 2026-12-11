@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn
+sqlalchemy
+aiosqlite
+pydantic-settings
+pytest
+pytest-asyncio
+httpx
+greenlet
