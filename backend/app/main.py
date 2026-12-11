@@ -1,0 +1,29 @@
+﻿from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from sqlalchemy import select
+from app.api import bookings, events
+from app.core.config import settings
+from app.core.database import AsyncSessionLocal, Base, engine
+from app.models.ticket import Event
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(select(Event))
+        if not result.scalars().first():
+            session.add(Event(title="Vietnam Tech Summit 2026 - VIP Flash Sale", total_tickets=10, available_tickets=10, price=500000))
+            await session.commit()
+    yield
+
+
+app = FastAPI(title=settings.PROJECT_NAME, version="1.0.0", lifespan=lifespan)
+app.include_router(events.router)
+app.include_router(bookings.router)
+
+
+@app.get("/health", tags=["System"])
+async def health_check():
+    return {"status": "healthy"}

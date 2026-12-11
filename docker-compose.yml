@@ -1,6 +1,6 @@
-﻿services:
+services:
   api:
-    build: .
+    build: ./backend
     container_name: flash_ticket_api
     ports:
       - "8000:8000"
