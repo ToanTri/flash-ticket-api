@@ -1,4 +1,4 @@
-﻿name: Backend CI Pipeline
+name: Backend CI Pipeline
 
 on:
   push:
@@ -24,4 +24,4 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run Concurrency & Unit Tests
-        run: pytest -v
+        run: python -m pytest -v

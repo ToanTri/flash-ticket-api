@@ -1,9 +1,9 @@
-﻿fastapi
+fastapi
 uvicorn
 sqlalchemy
 aiosqlite
+greenlet
 pydantic-settings
 pytest
 pytest-asyncio
 httpx
-greenlet
