@@ -7,3 +7,5 @@ pydantic-settings
 pytest
 pytest-asyncio
 httpx
+
+asyncpg>=0.29.0
