@@ -23,6 +23,7 @@ class Booking(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True, nullable=False)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
     user_email: Mapped[str] = mapped_column(String(150), index=True, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="CONFIRMED", nullable=False)
