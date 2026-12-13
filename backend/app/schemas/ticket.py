@@ -20,13 +20,13 @@ class EventResponse(BaseModel):
 
 class BookingCreate(BaseModel):
     event_id: int
-    user_email: str = Field(..., min_length=5, max_length=150)
     quantity: int = Field(default=1, gt=0, le=5)
 
 
 class BookingResponse(BaseModel):
     id: int
     event_id: int
+    user_id: int | None = None
     user_email: str
     quantity: int
     status: str

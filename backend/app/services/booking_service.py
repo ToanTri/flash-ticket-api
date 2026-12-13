@@ -2,10 +2,13 @@
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.ticket import Booking, Event
+from app.models.user import User
 from app.schemas.ticket import BookingCreate
 
 
-async def process_atomic_booking(db: AsyncSession, payload: BookingCreate) -> Booking:
+async def process_atomic_booking(
+    db: AsyncSession, payload: BookingCreate, current_user: User
+) -> Booking:
     stmt = (
         update(Event)
         .where(Event.id == payload.event_id, Event.available_tickets >= payload.quantity)
@@ -24,7 +27,8 @@ async def process_atomic_booking(db: AsyncSession, payload: BookingCreate) -> Bo
 
     booking = Booking(
         event_id=payload.event_id,
-        user_email=payload.user_email,
+        user_id=current_user.id,
+        user_email=current_user.email,
         quantity=payload.quantity,
     )
     db.add(booking)
@@ -33,6 +37,9 @@ async def process_atomic_booking(db: AsyncSession, payload: BookingCreate) -> Bo
     return booking
 
 
-async def get_all_bookings(db: AsyncSession) -> list[Booking]:
-    result = await db.execute(select(Booking).order_by(Booking.id.desc()))
+async def get_bookings_for_user(db: AsyncSession, current_user: User) -> list[Booking]:
+    query = select(Booking).order_by(Booking.id.desc())
+    if current_user.role != "ADMIN":
+        query = query.where(Booking.user_id == current_user.id)
+    result = await db.execute(query)
     return list(result.scalars().all())
