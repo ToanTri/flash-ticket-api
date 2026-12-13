@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flash-Ticket | S&#259;n V&eacute; S&#7921; Ki&#7879;n T&#7889;c &#272;&#7897; Cao</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <div class="fixed inset-x-0 top-0 h-72 bg-gradient-to-b from-indigo-50/90 via-sky-50/40 to-transparent pointer-events-none -z-10"></div>
+
+  <!-- Navbar -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-600/25">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">Flash-Ticket</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">FastAPI &middot; Redis &middot; PG16</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <a href="http://localhost:8000/docs" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition">
+          <span>Swagger API</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+        <div id="userBadge" class="hidden items-center gap-2.5 bg-slate-100/80 pl-3 pr-2 py-1.5 rounded-xl border border-slate-200 text-xs">
+          <span id="userEmail" class="font-semibold text-slate-700"></span>
+          <span id="userRole" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono text-[10px] font-bold tracking-wide"></span>
+          <button onclick="logout()" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold transition">Tho&aacute;t</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- Auth & System Metrics Card -->
+    <section id="authSection" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.05)]">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 flex-1">
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email t&agrave;i kho&#7843;n</label>
+            <input id="emailInput" type="email" placeholder="khachhang@example.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">M&#7853;t kh&#7849;u</label>
+            <input id="passwordInput" type="password" placeholder="T&#7889;i thi&#7875;u 6 k&yacute; t&#7921;" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" />
+          </div>
+          <div class="sm:col-span-4 flex items-end gap-2">
+            <button onclick="login()" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition">&#272;&#259;ng nh&#7853;p</button>
+            <button onclick="register()" class="flex-1 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold transition">&#272;&#259;ng k&yacute;</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+          <span class="text-xs text-slate-400">Demo nhanh:</span>
+          <button onclick="quickAdminLogin()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold transition">
+            <span>&#9889; V&agrave;o quy&#7873;n Admin m&#7851;u</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left 7 Cols: Admin Panel + Event Tickets -->
+      <div class="lg:col-span-7 space-y-6">
+        <section id="adminPanel" class="hidden bg-white border border-indigo-200 rounded-2xl overflow-hidden shadow-[0_2px_12px_-3px_rgba(79,70,229,0.08)]">
+          <div class="bg-indigo-50/80 px-5 py-3 border-b border-indigo-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+              <h2 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">Admin Studio &middot; M&#7903; b&aacute;n s&#7921; ki&#7879;n m&#7899;i</h2>
+            </div>
+            <span class="text-[11px] font-mono text-indigo-600 font-medium">POST /api/v1/events</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <div class="sm:col-span-12">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">T&ecirc;n s&#7921; ki&#7879;n</label>
+              <input id="evTitle" type="text" placeholder="VD: Anh Trai Say Hi Concert 2026 - VIP" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:bg-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">S&#7889; l&#432;&#7907;ng v&eacute;</label>
+              <input id="evTickets" type="number" min="1" value="15" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono focus:bg-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Gi&aacute; v&eacute; (VN&#272;)</label>
+              <input id="evPrice" type="number" min="0" value="450000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono focus:bg-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="sm:col-span-4 flex items-end">
+              <button onclick="handleCreateEvent()" class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition">+ T&#7841;o s&#7921; ki&#7879;n</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.05)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">S&#7921; ki&#7879;n &#273;ang m&#7903; b&aacute;n</h2>
+              <p id="cacheMetric" class="text-xs text-slate-500 mt-0.5">&#272;ang t&#7843;i danh s&aacute;ch s&#7921; ki&#7879;n...</p>
+            </div>
+            <button onclick="loadEvents()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+              <span>&#8635; L&agrave;m m&#7899;i (Test Cache)</span>
+            </button>
+          </div>
+          <div id="eventsList" class="space-y-3.5"></div>
+        </section>
+      </div>
+
+      <!-- Right 5 Cols: HTTP Monitor + Ticket Wallet -->
+      <div class="lg:col-span-5 space-y-6">
+        <section class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.05)] space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Live API &amp; Concurrency Log</h2>
+            </div>
+            <button onclick="clearLogs()" class="text-xs font-semibold text-slate-400 hover:text-slate-700 transition">X&oacute;a log</button>
+          </div>
+          <div id="apiLogs" class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3 h-60 overflow-y-auto font-mono text-xs space-y-2">
+            <div class="text-slate-400 text-[11px]">// S&#7861;n s&agrave;ng ghi nh&#7853;n m&atilde; ph&#7843;n h&#7891;i 201, 409, 429...</div>
+          </div>
+        </section>
+
+        <section class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.05)] space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h2 class="text-base font-extrabold text-slate-900">V&iacute; v&eacute; &#273;&atilde; &#273;&#7863;t</h2>
+            <button onclick="loadBookings()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition">&#8635; C&#7853;p nh&#7853;t</button>
+          </div>
+          <div id="bookingsList" class="space-y-2.5 max-h-72 overflow-y-auto text-xs">
+            <p class="text-slate-400 py-4 text-center">&#272;&#259;ng nh&#7853;p &#273;&#7875; xem v&eacute; c&#7911;a b&#7841;n.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
