@@ -1,6 +1,11 @@
 ﻿from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.core.redis import get_cached_events, invalidate_events_cache, set_cached_events
+from app.core.redis import (
+    get_cached_events,
+    invalidate_events_cache,
+    set_cached_events,
+    sync_event_stock_cache,
+)
 from app.models.ticket import Event
 from app.schemas.ticket import EventCreate
 
@@ -36,5 +41,6 @@ async def create_new_event(db: AsyncSession, payload: EventCreate) -> Event:
     db.add(event)
     await db.commit()
     await db.refresh(event)
+    await sync_event_stock_cache(event.id, event.available_tickets, overwrite=True)
     await invalidate_events_cache()
     return event
