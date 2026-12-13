@@ -1,4 +1,4 @@
-services:
+﻿services:
   api:
     build: ./backend
     container_name: flash_ticket_api
@@ -6,6 +6,7 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:secretpassword@db:5432/ticket_db
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       db:
         condition: service_healthy
@@ -30,3 +31,4 @@ services:
     container_name: flash_ticket_redis
     ports:
       - "6379:6379"
+
