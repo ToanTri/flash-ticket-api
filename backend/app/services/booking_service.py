@@ -1,6 +1,7 @@
 ﻿from fastapi import HTTPException, status
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.redis import invalidate_events_cache
 from app.models.ticket import Booking, Event
 from app.models.user import User
 from app.schemas.ticket import BookingCreate
@@ -34,6 +35,7 @@ async def process_atomic_booking(
     db.add(booking)
     await db.commit()
     await db.refresh(booking)
+    await invalidate_events_cache()
     return booking
 
 
