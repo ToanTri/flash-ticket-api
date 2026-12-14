@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import re
@@ -38,7 +38,7 @@ def ensure_bot_model_loaded(force_retrain: bool = False) -> dict[str, Any]:
 def get_model_metrics() -> dict[str, Any]:
     ensure_bot_model_loaded(force_retrain=False)
     if METRICS_PATH.exists():
-        return json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+        return json.loads(METRICS_PATH.read_text(encoding="utf-8-sig"))
     return {}
 
 
@@ -289,6 +289,6 @@ async def process_chat_message(
 def append_active_learning_sample(text: str, intent: str) -> None:
     existing: list[dict[str, str]] = []
     if ACTIVE_LEARNING_FILE.exists():
-        existing = json.loads(ACTIVE_LEARNING_FILE.read_text(encoding="utf-8"))
+        existing = json.loads(ACTIVE_LEARNING_FILE.read_text(encoding="utf-8-sig"))
     existing.append({"text": text.strip(), "intent": intent.strip()})
     ACTIVE_LEARNING_FILE.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
