@@ -1,4 +1,4 @@
-﻿# Flash-Ticket High-Concurrency Booking API
+# Flash-Ticket High-Concurrency Booking API
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Async-009688?logo=fastapi&logoColor=white)
@@ -170,3 +170,16 @@ Bổ sung các cơ chế xử lý sự cố và chịu tải thực tế trên c
 * **Giải pháp:**
   * Endpoint `POST /api/v1/bookings/fast-track` thực thi **Redis Lua Script** đơn luồng nguyên tử trên RAM (`DECRBY event:{id}:stock`) để kiểm tra và trừ vé trong dưới `1ms`; nếu hết vé lập tức từ chối `409 Conflict` ngay tại tầng RAM.
   * Các đơn giữ vé thành công được đẩy vào hàng đợi bất đồng bộ **Redis Streams** (`XADD bookings:stream`) và trả về `202 Accepted`; **Background Stream Worker** đọc theo lô (`XRANGE` + `XDEL`) để ghi bền vững xuống PostgreSQL, giúp làm phẳng đỉnh tải (*Traffic Shaping*).
+
+---
+
+## Giải pháp AI Operations, Báo giá Tự động & Workflow Automation (v2.2)
+
+### 4. Trợ lý AI Nghiệp vụ nội bộ (Local NLU + RAG) & Báo giá B2B Tự động
+* **Mô hình NLU tự huấn luyện (`TF-IDF 1-2 ngram + Calibrated LinearSVC`):** Phân loại 6 nhóm ý định nghiệp vụ (`check_inventory`, `auto_quote`, `refund_policy`, `vat_invoice`, `booking_guide`, `greeting`) và bóc tách thực thể (số lượng vé, tên sự kiện, hóa đơn VAT) trực tiếp trên CPU với độ trễ phản hồi `< 15ms` mà không phụ thuộc API LLM bên ngoài.
+* **Local RAG & Live Database Grounding:** Truy xuất quy định từ kho tri thức Markdown (`backend/data/knowledge_base/*.md`) kèm trích dẫn nguồn; đối chiếu trực tiếp đơn giá và tồn kho sống từ **PostgreSQL** để tự động tính chiết khấu bậc thang (5%–20%), cộng thuế VAT 8% và xuất mã báo giá (`QT-...`).
+* **Vòng lặp Active Learning (Human-in-the-Loop):** Các câu hỏi có độ tự tin dưới ngưỡng `45%` tự động lưu vào hàng đợi `bot_unanswered_logs` để nhân sự vận hành gán nhãn và tái huấn luyện nóng (`POST /api/v1/ai/retrain`) không gián đoạn dịch vụ.
+
+### 5. Cổng Workflow Outbound Webhook (`HMAC-SHA256`) & Giám sát Vận hành (Observability)
+* **Tự động hóa đa nền tảng (n8n / Make / Google Sheets / Telegram):** Bắn sự kiện JSON (`quote.generated`, `booking.confirmed`, `ai.unanswered_logged`) kèm chữ ký xác thực `X-Webhook-Signature: sha256=...` chống giả mạo dữ liệu.
+* **Request Tracing & Operations Runbook:** Middleware gắn mã truy vết `X-Request-ID`, đo thời gian xử lý (`X-Process-Time-Ms`), theo dõi sức khỏe PostgreSQL/Redis theo thời gian thực tại `/api/v1/ops/metrics` và tài liệu hóa quy trình xử lý sự cố trong `docs/OPERATIONS_RUNBOOK.md`.
