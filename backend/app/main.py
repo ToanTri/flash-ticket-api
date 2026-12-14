@@ -27,14 +27,21 @@ async def _background_workers(stop_event: asyncio.Event) -> None:
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        with suppress(Exception):
-            await conn.execute(text("ALTER TABLE bookings ADD COLUMN expires_at TIMESTAMPTZ"))
+
+    with suppress(Exception):
+        async with engine.begin() as conn:
+            await conn.execute(text("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ"))
 
     async with AsyncSessionLocal() as session:
         result = await session.execute(select(Event))
         events_list = result.scalars().all()
         if not events_list:
-            default_ev = Event(title="Vietnam Tech Summit 2026 - VIP Flash Sale", total_tickets=10, available_tickets=10, price=500000)
+            default_ev = Event(
+                title="Vietnam Tech Summit 2026 - VIP Flash Sale",
+                total_tickets=10,
+                available_tickets=10,
+                price=500000,
+            )
             session.add(default_ev)
             await session.flush()
             events_list = [default_ev]
