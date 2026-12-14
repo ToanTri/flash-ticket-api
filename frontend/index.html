@@ -3,24 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flash-Ticket API — Production Resilience Console</title>
+  <title>Flash-Ticket — AI Operations &amp; Workflow Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
-  <!-- Toast Notification -->
   <div id="toast" class="fixed top-5 right-5 z-50 hidden max-w-md px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all"></div>
 
-  <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">FT</div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Flash-Ticket High-Concurrency Console</h1>
-          <p class="text-xs text-slate-500">PostgreSQL 16 + Redis 7 · Reservation TTL · Idempotency · Lua &amp; Streams</p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Flash-Ticket AI Operations &amp; High-Concurrency Console</h1>
+          <p class="text-xs text-slate-500">Local NLU + RAG Chatbot · Auto-Quotation · HMAC Workflow Webhooks · Ops Observability</p>
         </div>
       </div>
-
       <div id="userBadgeArea" class="flex items-center gap-2.5 text-sm">
         <span class="text-slate-500">Chưa đăng nhập</span>
       </div>
@@ -28,112 +25,195 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Quick Auth Bar -->
+    <section id="opsHealthStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">PostgreSQL &amp; Redis</div>
+        <div id="kpiDeps" class="text-sm font-bold text-emerald-600 mt-1">Đang kiểm tra...</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">AI Model Accuracy</div>
+        <div id="kpiAiAcc" class="text-sm font-bold text-indigo-600 mt-1">--</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">AI Macro F1-Score</div>
+        <div id="kpiAiF1" class="text-sm font-bold text-indigo-600 mt-1">--</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">Độ trễ AI trung bình</div>
+        <div id="kpiAiLatency" class="text-sm font-bold text-slate-900 mt-1">0 ms</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">Báo giá đã xuất</div>
+        <div id="kpiQuotes" class="text-sm font-bold text-emerald-700 mt-1">0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-[11px] font-semibold text-slate-500">Workflow Webhooks</div>
+        <div id="kpiWebhooks" class="text-sm font-bold text-amber-700 mt-1">0 sự kiện</div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-bold">SELF-TRAINED AI</span>
+            <h2 class="text-base font-bold text-slate-900">1. Trợ lý AI Nghiệp vụ, Local RAG &amp; Tạo Báo Giá Tự Động</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Huấn luyện nội bộ (TF-IDF + LinearSVC), nối dữ liệu sống PostgreSQL và tự động đẩy sự kiện sang Workflow Webhook.</p>
+        </div>
+        <div id="aiMetricsBadge" class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold">Đang tải thông số model...</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 flex flex-col bg-slate-50 rounded-2xl border border-slate-200 p-4">
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button onclick="sendQuickPrompt('Còn bao nhiêu vé trống và giá vé hiện tại?')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 text-[11px] font-medium cursor-pointer">Hỏi tồn kho &amp; giá vé</button>
+            <button onclick="sendQuickPrompt('Báo giá giúp tôi 15 vé sự kiện đầu tiên, xuất hóa đơn VAT công ty')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold cursor-pointer">Báo giá 15 vé + VAT</button>
+            <button onclick="sendQuickPrompt('Chính sách hoàn hủy vé và giữ chỗ 5 phút thế nào?')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 text-[11px] font-medium cursor-pointer">Tra cứu hoàn hủy (RAG)</button>
+            <button onclick="sendQuickPrompt('Cho hỏi thủ tục xuất hóa đơn đỏ doanh nghiệp?')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 text-[11px] font-medium cursor-pointer">Quy định hóa đơn VAT</button>
+          </div>
+          <div id="chatMessages" class="flex-1 min-h-[260px] max-h-[340px] overflow-y-auto space-y-3 pr-1 mb-3">
+            <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed">
+              <span class="font-bold text-indigo-600 block mb-1">Flash-Ticket AI Bot:</span>
+              Xin chào! Bạn có thể đặt câu hỏi tự nhiên về tồn kho vé, yêu cầu báo giá số lượng lớn kèm chiết khấu/VAT, hoặc tra cứu quy định hoàn hủy vé.
+            </div>
+          </div>
+          <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+            <input id="chatInput" type="text" placeholder="Nhập câu hỏi hoặc yêu cầu báo giá..." required class="flex-1 px-3.5 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">Gửi AI</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-emerald-950">Công cụ Tạo Báo Giá Tự Động (B2B / Đoàn thể)</h3>
+            <form onsubmit="handleQuoteForm(event)" class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Chọn sự kiện</label>
+                  <select id="quoteEventSelect" class="w-full px-2.5 py-1.5 text-xs bg-white rounded-lg border border-emerald-300"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Số lượng vé</label>
+                  <input id="quoteQty" type="number" min="1" max="500" value="15" required class="w-full px-2.5 py-1.5 text-xs bg-white rounded-lg border border-emerald-300" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="quoteCompany" type="text" placeholder="Tên công ty (tùy chọn)" class="px-2.5 py-1.5 text-xs bg-white rounded-lg border border-emerald-300" />
+                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 px-2">
+                  <input id="quoteVat" type="checkbox" checked class="rounded text-emerald-600" /> Kèm thuế VAT (8%)
+                </label>
+              </div>
+              <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">Xuất Bảng Báo Giá &amp; Đẩy Workflow</button>
+            </form>
+            <div id="quoteResultBox" class="hidden p-3 rounded-xl bg-white border border-emerald-200 text-xs space-y-1"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-amber-300">Vòng lặp Active Learning &amp; Retrain</span>
+              <button onclick="retrainAIModel()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold transition cursor-pointer">↻ Retrain Model</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Các câu hỏi có độ tự tin dưới 45% được lưu tại đây để gán nhãn và tái huấn luyện:</p>
+            <div id="unansweredList" class="space-y-2 max-h-[145px] overflow-y-auto text-xs">
+              <p class="text-slate-500 text-[11px]">Chưa có câu hỏi tồn đọng.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[11px] font-bold">WORKFLOW AUTOMATION</span>
+            <h2 class="text-base font-bold text-slate-900">2. Cổng Kết nối Tự động hóa Đa nền tảng (n8n / Make / Google Sheets / Telegram)</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Tự động bắn sự kiện JSON ký chữ ký số <code class="px-1 bg-slate-100 rounded">HMAC-SHA256</code> sang hệ thống ngoài khi xuất báo giá, chốt đơn hoặc có câu hỏi mới.</p>
+        </div>
+        <button onclick="triggerTestWebhook()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition cursor-pointer">⚡ Test bắn sự kiện Workflow</button>
+      </div>
+
+      <form onsubmit="saveWebhookSettings(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <input id="webhookTargetUrl" type="text" placeholder="URL Webhook đích (vd: https://n8n.domain.vn/webhook/flash-ticket hoặc để trống dùng Local Sink)" class="sm:col-span-9 px-3.5 py-2 text-xs font-mono bg-slate-50 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-500" />
+        <button type="submit" class="sm:col-span-3 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Lưu cấu hình Webhook</button>
+      </form>
+
+      <div id="webhookDeliveriesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[240px] overflow-y-auto pr-1">
+        <p class="text-xs text-slate-400">Chưa có sự kiện Webhook nào được gửi đi. Hãy thử tạo một báo giá hoặc bấm nút Test.</p>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">1. Tài khoản kiểm thử nhanh</h2>
+          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">3. Tài khoản kiểm thử hệ thống đặt vé chịu tải</h2>
           <p class="text-xs text-slate-500 mt-0.5">Đăng nhập 1 chạm bằng tài khoản Admin mặc định hoặc tạo nhanh tài khoản khách hàng mới.</p>
         </div>
-
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="quickLoginAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
-            Đăng nhập Admin (admin@flashticket.vn)
-          </button>
-          <button onclick="quickRegisterCustomer()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
-            + Tạo &amp; Đăng nhập Khách mới
-          </button>
+          <button onclick="quickLoginAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">Đăng nhập Admin (admin@flashticket.vn)</button>
+          <button onclick="quickRegisterCustomer()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">+ Tạo &amp; Đăng nhập Khách mới</button>
         </div>
       </div>
 
       <form id="authForm" onsubmit="handleManualAuth(event)" class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
         <input id="authEmail" type="email" placeholder="Email (vd: user@example.com)" required class="px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500" />
         <input id="authPassword" type="password" placeholder="Mật khẩu (vd: Password@123)" required class="px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500" />
-        <button type="submit" data-mode="login" onclick="this.form.dataset.action='login'" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">
-          Đăng nhập
-        </button>
-        <button type="submit" data-mode="register" onclick="this.form.dataset.action='register'" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold transition cursor-pointer">
-          Đăng ký mới
-        </button>
+        <button type="submit" data-mode="login" onclick="this.form.dataset.action='login'" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">Đăng nhập</button>
+        <button type="submit" data-mode="register" onclick="this.form.dataset.action='register'" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold transition cursor-pointer">Đăng ký mới</button>
       </form>
     </section>
 
-    <!-- Admin Create Event -->
     <section id="adminPanel" class="hidden bg-indigo-50/70 rounded-2xl border border-indigo-200 p-4 sm:p-5">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Quản trị viên — Mở bán sự kiện mới</h2>
-          <p class="text-xs text-indigo-700">Tạo sự kiện ít vé (ví dụ 3–5 vé) để dễ kiểm thử hết vé, nhả vé quá hạn và luồng Lua Script.</p>
-        </div>
+      <div class="mb-3">
+        <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Quản trị viên — Mở bán sự kiện mới</h2>
       </div>
       <form onsubmit="handleCreateEvent(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-        <input id="evTitle" type="text" placeholder="Tên sự kiện (vd: Flash Sale Concert)" required class="px-3 py-2 text-sm bg-white rounded-xl border border-indigo-200 focus:outline-none focus:border-indigo-500" />
-        <input id="evTickets" type="number" min="1" value="5" placeholder="Tổng số vé" required class="px-3 py-2 text-sm bg-white rounded-xl border border-indigo-200 focus:outline-none focus:border-indigo-500" />
-        <input id="evPrice" type="number" min="0" value="250000" placeholder="Giá vé (VNĐ)" required class="px-3 py-2 text-sm bg-white rounded-xl border border-indigo-200 focus:outline-none focus:border-indigo-500" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
-          + Tạo sự kiện
-        </button>
+        <input id="evTitle" type="text" placeholder="Tên sự kiện" required class="px-3 py-2 text-sm bg-white rounded-xl border border-indigo-200" />
+        <input id="evTickets" type="number" min="1" value="25" required class="px-3 py-2 text-sm bg-white rounded-xl border border-indigo-200" />
+        <input id="evPrice" type="number" min="0" value="300000" required class="px-3 py-2 text-sm bg-white rounded-xl border border-indigo-200" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">+ Tạo sự kiện</button>
       </form>
     </section>
 
-    <!-- Main 2-Column Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left 7 Cols: Events & Interactive Resilience Controls -->
       <div class="lg:col-span-7 space-y-6">
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">2. Danh sách Sự kiện &amp; Bảng điều khiển 3 Bài toán</h2>
-              <p class="text-xs text-slate-500">Chọn chế độ giữ chỗ, bắn trùng Idempotency-Key hoặc đặt siêu tốc qua Redis Lua.</p>
-            </div>
-            <button onclick="refreshAll()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-              ↻ Làm mới
-            </button>
+            <h2 class="text-base font-bold text-slate-900">4. Danh sách Sự kiện &amp; Bảng điều khiển Chịu tải</h2>
+            <button onclick="refreshAll()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">↻ Làm mới</button>
           </div>
-          <div id="eventsList" class="space-y-4">
-            <p class="text-sm text-slate-400">Đang tải danh sách sự kiện...</p>
-          </div>
+          <div id="eventsList" class="space-y-4"><p class="text-sm text-slate-400">Đang tải...</p></div>
         </section>
 
-        <!-- Bookings List with Live Countdown -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">3. Lịch sử Giữ chỗ &amp; Thanh toán (State Machine)</h2>
-              <p class="text-xs text-slate-500">Đơn <span class="font-semibold text-amber-700">PENDING_PAYMENT</span> tự động chuyển <span class="font-semibold text-rose-700">EXPIRED</span> &amp; hoàn vé khi hết giờ.</p>
-            </div>
-            <button onclick="forceReleaseExpired()" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
-              Quét thu hồi đơn quá hạn ngay
-            </button>
+            <h2 class="text-base font-bold text-slate-900">5. Lịch sử Giữ chỗ &amp; Thanh toán</h2>
+            <button onclick="forceReleaseExpired()" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer">Quét thu hồi đơn quá hạn</button>
           </div>
-          <div id="bookingsList" class="space-y-2.5">
-            <p class="text-sm text-slate-400">Đăng nhập để xem danh sách đơn đặt vé.</p>
-          </div>
+          <div id="bookingsList" class="space-y-2.5"><p class="text-sm text-slate-400">Đăng nhập để xem danh sách đơn.</p></div>
         </section>
       </div>
 
-      <!-- Right 5 Cols: Live API & Redis/DB Inspector -->
       <div class="lg:col-span-5">
         <section class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm sticky top-20">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm font-bold text-white uppercase tracking-wide">API &amp; Redis/DB Live Inspector</h2>
-              <p class="text-xs text-slate-400">Theo dõi mã HTTP, Idempotency-Key và luồng Lua Script theo thời gian thực</p>
+              <h2 class="text-sm font-bold text-white uppercase tracking-wide">API &amp; Ops Live Inspector</h2>
+              <p class="text-xs text-slate-400">Theo dõi X-Request-ID, AI Bot, Webhook HMAC và Redis/DB</p>
             </div>
-            <button onclick="clearLogs()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer">
-              Xóa log
-            </button>
+            <button onclick="clearLogs()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer">Xóa log</button>
           </div>
           <div id="apiLogs" class="space-y-2.5 max-h-[620px] overflow-y-auto pr-1 text-xs font-mono">
-            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300">
-              Sẵn sàng. Hãy đăng nhập và bấm thử các nút chức năng bên trái để quan sát phản hồi từ hệ thống.
-            </div>
+            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300">Sẵn sàng.</div>
           </div>
         </section>
       </div>
     </div>
   </main>
-
   <script src="app.js"></script>
 </body>
 </html>

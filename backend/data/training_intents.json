@@ -1,0 +1,96 @@
+﻿{
+  "intents": [
+    {
+      "tag": "greeting",
+      "examples": [
+        "xin chào",
+        "chào bot",
+        "hello trợ lý",
+        "hi bạn",
+        "bạn có thể giúp gì cho tôi",
+        "tư vấn giúp mình với",
+        "chào buổi sáng",
+        "alo shop ơi",
+        "trợ lý ảo ơi hỗ trợ mình",
+        "giới thiệu chức năng của bạn"
+      ]
+    },
+    {
+      "tag": "check_inventory",
+      "examples": [
+        "hiện tại còn vé không",
+        "kiểm tra số lượng vé còn lại",
+        "sự kiện nào đang mở bán",
+        "giá vé bao nhiêu tiền",
+        "còn trống bao nhiêu vé sự kiện",
+        "xem danh sách sự kiện và tồn kho",
+        "vé sự kiện liên quân còn không",
+        "cho hỏi tình trạng vé hiện tại",
+        "còn đủ 10 vé không bạn",
+        "mức giá vé hôm nay thế nào"
+      ]
+    },
+    {
+      "tag": "auto_quote",
+      "examples": [
+        "báo giá giúp tôi 15 vé sự kiện",
+        "tính tiền mua 20 vé cho công ty",
+        "xin báo giá 10 vé xuất hóa đơn vat",
+        "lập bảng báo giá 50 vé đoàn thể",
+        "mua 12 vé thì chiết khấu bao nhiêu tiền",
+        "tạo báo giá nhanh 5 vé sự kiện",
+        "tính tổng chi phí 30 vé kèm thuế vat",
+        "báo giá vé số lượng lớn giúp mình",
+        "cho xin bảng tính tiền 8 vé",
+        "báo giá 25 vé sự kiện liên quân mobile xuất hóa đơn đỏ",
+        "mình cần báo giá đặt 40 vé cho nhân viên",
+        "tính giá sau giảm giá khi mua 15 vé"
+      ]
+    },
+    {
+      "tag": "refund_policy",
+      "examples": [
+        "chính sách hoàn vé như thế nào",
+        "tôi muốn hủy vé có được hoàn tiền không",
+        "quy định đổi trả vé ra sao",
+        "quá hạn giữ chỗ 5 phút thì sao",
+        "đơn bị expired có lấy lại được không",
+        "trước sự kiện bao lâu thì được hoàn vé",
+        "phí hủy vé là bao nhiêu phần trăm",
+        "tôi đặt nhầm vé muốn hủy đơn",
+        "thời gian giữ chỗ thanh toán tối đa là mấy phút",
+        "không thanh toán kịp thì vé xử lý thế nào"
+      ]
+    },
+    {
+      "tag": "vat_invoice",
+      "examples": [
+        "công ty tôi cần xuất hóa đơn vat",
+        "thủ tục lấy hóa đơn đỏ thế nào",
+        "thuế suất vat vé sự kiện là bao nhiêu",
+        "bao lâu thì nhận được hóa đơn điện tử",
+        "mua vé cho doanh nghiệp có xuất hóa đơn không",
+        "cần cung cấp thông tin gì để xuất hóa đơn vat",
+        "hóa đơn tài chính gửi qua đâu",
+        "giá vé đã bao gồm thuế vat chưa",
+        "hỗ trợ xuất hóa đơn công ty không bạn",
+        "quy định xuất hóa đơn giá trị gia tăng"
+      ]
+    },
+    {
+      "tag": "booking_guide",
+      "examples": [
+        "hướng dẫn tôi cách đặt vé",
+        "quy trình mua vé trên hệ thống ra sao",
+        "fast track là gì vậy",
+        "làm sao để thanh toán xác nhận đơn vé",
+        "đặt vé xong check in như thế nào",
+        "cách giữ chỗ vé nhanh nhất",
+        "tôi muốn đặt vé online thì bấm vào đâu",
+        "hướng dẫn sử dụng tính năng đặt vé siêu tốc",
+        "thanh toán xong có nhận mã qr không",
+        "các bước mua vé và nhận vé điện tử"
+      ]
+    }
+  ]
+}
