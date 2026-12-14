@@ -1,4 +1,4 @@
-﻿## Bảng chiết khấu đặt vé đoàn thể & doanh nghiệp
+## Bảng chiết khấu đặt vé đoàn thể & doanh nghiệp
 Hệ thống Flash-Ticket áp dụng chính sách chiết khấu tự động theo số lượng vé trong một đơn báo giá:
 - Từ 1 đến 4 vé: Giá niêm yết (Chiết khấu 0%).
 - Từ 5 đến 9 vé: Giảm trực tiếp 5% trên tổng giá trị vé.

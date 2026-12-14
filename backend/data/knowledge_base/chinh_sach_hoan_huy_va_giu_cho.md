@@ -1,4 +1,4 @@
-﻿## Quy định giữ chỗ tạm thời (Reservation TTL)
+## Quy định giữ chỗ tạm thời (Reservation TTL)
 - Mỗi đơn đặt vé mới được khởi tạo ở trạng thái PENDING_PAYMENT và giữ vé độc quyền trong tối đa 300 giây (5 phút).
 - Nếu khách hàng không hoàn tất thanh toán trong thời hạn giữ chỗ, hệ thống Background Worker sẽ tự động chuyển đơn sang EXPIRED và hoàn trả toàn bộ số vé về kho chung.
 

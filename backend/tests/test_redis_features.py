@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from httpx import ASGITransport, AsyncClient
 from app.core.database import AsyncSessionLocal, Base, engine
 from app.core.redis import get_cached_events

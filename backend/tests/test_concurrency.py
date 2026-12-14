@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import pytest
 from httpx import ASGITransport, AsyncClient
 from app.core.database import AsyncSessionLocal, Base, engine

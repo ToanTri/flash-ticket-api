@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import json
 import time
 from fastapi import HTTPException, status

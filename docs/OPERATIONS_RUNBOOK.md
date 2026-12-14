@@ -1,4 +1,4 @@
-﻿# Sổ Tay Quy Trình Vận Hành AI & Tự Động Hóa (Operations Runbook)
+# Sổ Tay Quy Trình Vận Hành AI & Tự Động Hóa (Operations Runbook)
 
 ## 1. Kiến trúc Vận hành AI & Workflow
 - **Mô hình NLU nội bộ (`TF-IDF + Calibrated LinearSVC`):** Phân loại 6 ý định nghiệp vụ (`greeting`, `check_inventory`, `auto_quote`, `refund_policy`, `vat_invoice`, `booking_guide`) và bóc tách thực thể số lượng vé, tên sự kiện, hóa đơn VAT.

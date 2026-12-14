@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
 from app.core.database import AsyncSessionLocal

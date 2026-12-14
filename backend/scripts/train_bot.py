@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ METRICS_PATH = MODEL_DIR / "training_metrics.json"
 
 
 def load_training_samples() -> tuple[list[str], list[str], dict[str, int]]:
-    raw = json.loads(INTENTS_FILE.read_text(encoding="utf-8"))
+    raw = json.loads(INTENTS_FILE.read_text(encoding="utf-8-sig"))
     texts: list[str] = []
     labels: list[str] = []
     per_intent: dict[str, int] = {}
@@ -36,7 +36,7 @@ def load_training_samples() -> tuple[list[str], list[str], dict[str, int]]:
             labels.append(tag)
 
     if ACTIVE_LEARNING_FILE.exists():
-        extra = json.loads(ACTIVE_LEARNING_FILE.read_text(encoding="utf-8"))
+        extra = json.loads(ACTIVE_LEARNING_FILE.read_text(encoding="utf-8-sig"))
         for item in extra:
             tag = item["intent"]
             text = item["text"].strip()
@@ -54,7 +54,7 @@ def build_knowledge_chunks() -> list[dict[str, str]]:
         return chunks
 
     for md_file in sorted(KB_DIR.glob("*.md")):
-        content = md_file.read_text(encoding="utf-8")
+        content = md_file.read_text(encoding="utf-8-sig")
         sections = [s.strip() for s in content.split("## ") if s.strip()]
         for sec in sections:
             lines = sec.splitlines()

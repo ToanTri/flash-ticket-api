@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from app.core.config import settings
 from app.core.redis import (
     _memory_cache,

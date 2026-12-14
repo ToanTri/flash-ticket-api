@@ -1,4 +1,4 @@
-﻿const API_BASE = "http://localhost:8000/api/v1";
+const API_BASE = "http://localhost:8000/api/v1";
 let token = localStorage.getItem("ft_token") || "";
 let userEmail = localStorage.getItem("ft_email") || "";
 let toastTimer = null;

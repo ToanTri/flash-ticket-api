@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import time
 from typing import Any
@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import AsyncSessionLocal
 from app.core.observability import telemetry
-from app.core.redis import redis_client
+from app.core.redis import get_redis
 from app.models.ai_log import BotUnansweredLog
 from app.services.ai_service import get_model_metrics
 from app.services.webhook_service import (
@@ -53,7 +53,11 @@ async def get_operations_metrics(session: AsyncSession = Depends(get_ops_session
     redis_latency_ms = None
     try:
         t0 = time.perf_counter()
-        await redis_client.ping()
+        r_cli = get_redis()
+        if r_cli is None:
+            redis_status = "healthy (memory)"
+        else:
+            await r_cli.ping()
         redis_latency_ms = round((time.perf_counter() - t0) * 1000, 2)
     except Exception as exc:
         redis_status = f"degraded: {exc}"
