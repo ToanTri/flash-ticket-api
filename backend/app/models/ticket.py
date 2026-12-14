@@ -26,5 +26,6 @@ class Booking(Base):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
     user_email: Mapped[str] = mapped_column(String(150), index=True, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
-    status: Mapped[str] = mapped_column(String(50), default="CONFIRMED", nullable=False)
+    status: Mapped[str] = mapped_column(String(50), default="PENDING_PAYMENT", nullable=False)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

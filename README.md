@@ -145,3 +145,28 @@ flash-ticket-api/
 * **Chạy hệ thống:** `docker compose up --build -d` (Swagger UI: `http://localhost:8000/docs`, Admin mặc định: `admin@flashticket.vn` / `Admin@123`)
 * **Chạy kiểm thử tự động:** `docker compose exec -e DATABASE_URL=sqlite+aiosqlite:///./test.db api pytest -v`
 * **Chạy Benchmark 100 request:** `docker compose exec api python scripts/load_test.py`
+
+---
+
+## Giải pháp chịu tải & Độ tin cậy cấp Production
+
+Bổ sung các cơ chế xử lý sự cố và chịu tải thực tế trên cụm Docker (**PostgreSQL 16 + Redis 7**):
+
+### 1. Giữ chỗ tạm thời & Tự động nhả vé quá hạn (`Reservation TTL & State Machine`)
+* **Bài toán:** Ngăn chặn *"tồn kho ma"* khi người dùng giữ vé nhưng bỏ ngang không thanh toán.
+* **Giải pháp:**
+  * Đơn đặt vé (`POST /api/v1/bookings`) khởi tạo ở trạng thái `PENDING_PAYMENT` kèm thời hạn `expires_at` (mặc định `300s`) và khóa theo dõi trên Redis (`reservation:booking:{id}`).
+  * Xác nhận thanh toán qua `POST /api/v1/bookings/{id}/confirm` cập nhật điều kiện nguyên tử (`WHERE id = :id AND status = 'PENDING_PAYMENT'`) sang `CONFIRMED`.
+  * **Background Reaper Worker** chạy ngầm tự động quét đơn quá hạn, chuyển trạng thái sang `EXPIRED`, cộng hoàn vé về PostgreSQL và xóa cache `events:all`.
+
+### 2. Chống đặt trùng đơn khi mạng chập chờn (`Idempotency-Key`)
+* **Bài toán:** Tránh tạo trùng nhiều đơn vé khi mạng yếu khiến client gửi lặp lại (retry) cùng một request.
+* **Giải pháp:**
+  * Hỗ trợ header `Idempotency-Key` kết hợp khóa nguyên tử `SET idempotency:user:{user_id}:{key} ... NX EX 86400` trên Redis và mã băm nội dung `SHA-256`.
+  * Khi client retry cùng key và payload, API trả về nguyên vẹn phản hồi JSON cũ mà **không ghi xuống PostgreSQL lần thứ hai**; nếu dùng lại key cho payload khác sẽ chặn ngay với `409 Conflict`.
+
+### 3. Xử lý điểm nghẽn "Hot Row" bằng Redis Lua Script + Redis Streams
+* **Bài toán:** Loại bỏ nghẽn cổ chai khóa mức dòng (*Row-Level Lock*) khi hàng nghìn người cùng tranh mua một sự kiện trong cùng một giây.
+* **Giải pháp:**
+  * Endpoint `POST /api/v1/bookings/fast-track` thực thi **Redis Lua Script** đơn luồng nguyên tử trên RAM (`DECRBY event:{id}:stock`) để kiểm tra và trừ vé trong dưới `1ms`; nếu hết vé lập tức từ chối `409 Conflict` ngay tại tầng RAM.
+  * Các đơn giữ vé thành công được đẩy vào hàng đợi bất đồng bộ **Redis Streams** (`XADD bookings:stream`) và trả về `202 Accepted`; **Background Stream Worker** đọc theo lô (`XRANGE` + `XDEL`) để ghi bền vững xuống PostgreSQL, giúp làm phẳng đỉnh tải (*Traffic Shaping*).
